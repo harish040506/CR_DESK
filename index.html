@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CR Desk — Complaints & Students</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', system-ui, sans-serif; overscroll-behavior-y: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass {
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(28px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-sheet { animation: sheetUp 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  </style>
+</head>
+<body class="bg-slate-100 dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 min-h-screen flex justify-center selection:bg-indigo-500 selection:text-white">
+
+  <!-- Mobile App Shell -->
+  <div class="w-full max-w-md min-h-screen bg-slate-50 dark:bg-zinc-950 flex flex-col relative shadow-2xl border-x border-slate-200/80 dark:border-zinc-800/80">
+
+    <!-- Sticky Minimalist Top Header -->
+    <header class="sticky top-0 z-30 glass bg-white/85 dark:bg-zinc-950/85 border-b border-slate-200/80 dark:border-zinc-800/80 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-extrabold text-sm shadow-md shadow-indigo-500/25">
+          CR
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-extrabold tracking-tight leading-none">CR Desk</h1>
+            <span id="header-active-badge" class="hidden px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[10px] font-extrabold">0 Active</span>
+          </div>
+          <div class="flex items-center gap-1.5 mt-1">
+            <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            <span id="sync-label" class="text-[10px] font-medium text-slate-500 dark:text-zinc-400">Connecting...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="btn-backup-modal" title="Backup & Export" class="p-2.5 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-800 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
+        </button>
+        <button id="btn-theme" title="Toggle Theme" class="p-2.5 rounded-xl bg-slate-100 dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-800 transition">
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0l-1.414-1.414M7.05 7.05L5.636 5.636M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Viewport -->
+    <main id="main-content" class="flex-1 overflow-y-auto px-4 pt-4 pb-28 space-y-4">
+      <!-- Dynamic view rendered here -->
+    </main>
+
+    <!-- Floating Action Button (Visible on Complaints Tab) -->
+    <button id="fab-add-complaint" title="Log New Complaint" class="fixed bottom-20 right-4 sm:right-[calc(50%-13rem)] z-30 h-14 px-5 rounded-full bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold text-sm shadow-xl shadow-indigo-600/35 flex items-center gap-2 transition">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/></svg>
+      <span>Log Issue</span>
+    </button>
+
+    <!-- Clean 2-Tab Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 w-full max-w-md z-30 glass bg-white/90 dark:bg-zinc-950/90 border-t border-slate-200/80 dark:border-zinc-800/80 px-4 py-2 grid grid-cols-2 gap-2">
+      <button data-tab="complaints" class="nav-btn flex items-center justify-center gap-2 py-2.5 rounded-2xl text-xs font-bold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+        <span>Complaints</span>
+      </button>
+      <button data-tab="students" class="nav-btn flex items-center justify-center gap-2 py-2.5 rounded-2xl text-xs font-bold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span>Students (65)</span>
+      </button>
+    </nav>
+
+    <!-- Reusable Bottom Sheet Modal -->
+    <div id="modal-backdrop" class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-4">
+      <div id="modal-box" class="w-full max-w-md bg-white dark:bg-zinc-900 rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-zinc-800 shadow-2xl max-h-[92vh] flex flex-col overflow-hidden animate-sheet">
+        <!-- Modal content injected here -->
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-zinc-900 dark:bg-white text-white dark:text-zinc-950 text-xs font-bold shadow-xl pointer-events-none opacity-0 transition-opacity duration-200 whitespace-nowrap">
+      <span id="toast-msg">Done</span>
+    </div>
+  </div>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. ROSTER CONFIGURATION (24101 - 24169, excl. 24104, 24118, 24164, 24168)
+    // =========================================================================
+    const PERMANENT_ABSENTEES = ['24104', '24118', '24164', '24168'];
+    const ACTIVE_ROLLS = [];
+    for (let i = 24101; i <= 24169; i++) {
+      const r = String(i);
+      if (!PERMANENT_ABSENTEES.includes(r)) ACTIVE_ROLLS.push(r);
+    }
+    // Exactly 65 active students
+    const TOTAL_ACTIVE = ACTIVE_ROLLS.length;
+
+    const CATEGORIES = ['Faculty/Class', 'Lab/System', 'Attendance/OD', 'Exams/Marks', 'Classroom/Infra', 'Other'];
+    const PRIORITIES = ['Urgent', 'Normal', 'Low'];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      activeTab: 'complaints', // 'complaints' | 'students'
+      complaintFilter: 'Active', // 'Active' | 'Urgent' | 'Open' | 'In Progress' | 'Resolved' | 'All'
+      complaintSearch: '',
+      studentSearch: '',
+      showAbsentees: false,
+      students: {},   // { '24101': { name, phone, whatsapp, sameAsPhone, email, parentName, parentPhone, residence, locationDetail, notes } }
+      complaints: []  // [{ id, title, description, category, priority, status, roll, raisedByName, createdAt, resolvedAt, resolutionNote }]
+    };
+
+    function createEmptyStudent(roll) {
+      return {
+        name: '',
+        phone: '',
+        whatsapp: '',
+        sameAsPhone: true,
+        email: '',
+        parentName: '',
+        parentPhone: '',
+        residence: 'Day Scholar', // 'Day Scholar' | 'Hosteller'
+        locationDetail: '',       // Hostel/Room or Area
+        notes: ''
+      };
+    }
+
+    ACTIVE_ROLLS.forEach(roll => {
+      state.students[roll] = createEmptyStudent(roll);
+    });
+
+    // =========================================================================
+    // 3. FIREBASE CLOUD SYNC (Strict Rules 1, 2, 3)
+    // =========================================================================
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let useCloud = false;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'cr-desk-app';
+
+    function setSyncStatus(mode, text) {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-label');
+      if (!dot || !label) return;
+      dot.className = 'w-1.5 h-1.5 rounded-full ' + (
+        mode === 'synced' ? 'bg-emerald-500' :
+        mode === 'syncing' ? 'bg-amber-400 animate-pulse' :
+        'bg-indigo-400'
+      );
+      label.textContent = text;
+    }
+
+    async function initCloud() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          throw new Error('No cloud config');
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        // RULE 3: Authenticate BEFORE any Firestore queries
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        useCloud = true;
+        setSyncStatus('synced', 'Cloud Synced');
+        subscribeCloudData();
+      } catch (err) {
+        console.warn('Local session mode:', err.message);
+        useCloud = false;
+        setSyncStatus('local', 'Local Session');
+        render();
+      }
+    }
+
+    function subscribeCloudData() {
+      if (!useCloud || !currentUser || !db) return;
+      const uid = currentUser.uid;
+
+      // 1. Students directory document
+      const studentsDoc = doc(db, 'artifacts', appId, 'users', uid, 'cr_desk', 'students_directory');
+      onSnapshot(studentsDoc, (snap) => {
+        if (snap.exists()) {
+          const incoming = snap.data().students || {};
+          ACTIVE_ROLLS.forEach(roll => {
+            state.students[roll] = { ...createEmptyStudent(roll), ...(incoming[roll] || {}) };
+          });
+        }
+        render();
+      }, (err) => console.error('Students sync error:', err));
+
+      // 2. Complaints collection
+      const complaintsCol = collection(db, 'artifacts', appId, 'users', uid, 'cr_desk_complaints');
+      onSnapshot(complaintsCol, (snap) => {
+        const list = [];
+        snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        state.complaints = list;
+        render();
+      }, (err) => console.error('Complaints sync error:', err));
+    }
+
+    async function saveStudentsCloud() {
+      if (!useCloud || !currentUser) return;
+      setSyncStatus('syncing', 'Saving...');
+      try {
+        const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'cr_desk', 'students_directory');
+        await setDoc(ref, { students: state.students, updatedAt: Date.now() });
+        setSyncStatus('synced', 'Cloud Synced');
+      } catch (e) {
+        console.error(e);
+        setSyncStatus('local', 'Sync Error');
+      }
+    }
+
+    async function saveComplaintCloud(item) {
+      if (!useCloud || !currentUser) return;
+      setSyncStatus('syncing', 'Saving...');
+      try {
+        const ref = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'cr_desk_complaints', item.id);
+        await setDoc(ref, item);
+        setSyncStatus('synced', 'Cloud Synced');
+      } catch (e) {
+        console.error(e);
+        setSyncStatus('local', 'Sync Error');
+      }
+    }
+
+    async function deleteComplaintCloud(id) {
+      if (!useCloud || !currentUser) return;
+      try {
+        await deleteDoc(doc(db, 'artifacts', appId, 'users', currentUser.uid, 'cr_desk_complaints', id));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // =========================================================================
+    // 4. UTILITIES (Toast, Clipboard, Time Ago, Escaping, CSV/JSON Export)
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2200);
+    }
+
+    function copyText(text, successMsg = 'Copied!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch {
+        showToast('Copy failed');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function timeAgo(ts) {
+      if (!ts) return 'Just now';
+      const diff = Math.floor((Date.now() - ts) / 1000);
+      if (diff < 60) return 'Just now';
+      if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+      const days = Math.floor(diff / 86400);
+      if (days === 1) return 'Yesterday';
+      if (days < 7) return `${days}d ago`;
+      return new Date(ts).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+    }
+
+    function cleanTel(phone) {
+      return String(phone || '').replace(/[^0-9+]/g, '');
+    }
+
+    function waUrl(phone) {
+      const digits = String(phone || '').replace(/[^0-9]/g, '');
+      if (!digits) return '';
+      return `https://wa.me/${digits.length === 10 ? '91' + digits : digits}`;
+    }
+
+    function genId() {
+      return `cmp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function downloadFile(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() {
+      const payload = {
+        app: 'CR Desk',
+        exportedAt: new Date().toISOString(),
+        permanentAbsentees: PERMANENT_ABSENTEES,
+        students: state.students,
+        complaints: state.complaints
+      };
+      downloadFile(JSON.stringify(payload, null, 2), `CR_Desk_Backup_${new Date().toISOString().split('T')[0]}.json`, 'application/json');
+      showToast('JSON backup exported!');
+    }
+
+    function exportComplaintsCSV() {
+      const rows = [['ID', 'Title', 'Description', 'Category', 'Priority', 'Status', 'Roll', 'Raised By', 'Created At', 'Resolution Note']];
+      state.complaints.forEach(c => {
+        rows.push([
+          c.id, c.title, c.description, c.category, c.priority, c.status,
+          c.roll || 'Whole Class', c.raisedByName || 'Whole Class',
+          new Date(c.createdAt || Date.now()).toLocaleString(), c.resolutionNote || ''
+        ]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadFile(csv, `CR_Desk_Complaints_${new Date().toISOString().split('T')[0]}.csv`, 'text/csv');
+      showToast('Complaints CSV exported!');
+    }
+
+    function exportStudentsCSV() {
+      const rows = [['Roll Number', 'Full Name', 'Phone', 'WhatsApp', 'Email', 'Parent Name', 'Parent Phone', 'Residence', 'Hostel/Area', 'Notes']];
+      ACTIVE_ROLLS.forEach(roll => {
+        const s = state.students[roll] || {};
+        const wa = s.sameAsPhone ? s.phone : s.whatsapp;
+        rows.push([roll, s.name, s.phone, wa, s.email, s.parentName, s.parentPhone, s.residence, s.locationDetail, s.notes]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadFile(csv, `CR_Desk_Students_${new Date().toISOString().split('T')[0]}.csv`, 'text/csv');
+      showToast('Students CSV exported!');
+    }
+
+    // =========================================================================
+    // 5. MODAL HELPERS
+    // =========================================================================
+    function openModal(html) {
+      const backdrop = document.getElementById('modal-backdrop');
+      document.getElementById('modal-box').innerHTML = html;
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-backdrop') closeModal();
+    });
+
+    // =========================================================================
+    // 6. CORE RENDERING
+    // =========================================================================
+    function getComplaintCounts() {
+      let open = 0, inProgress = 0, resolved = 0, urgentActive = 0;
+      state.complaints.forEach(c => {
+        if (c.status === 'Open') open++;
+        else if (c.status === 'In Progress') inProgress++;
+        else if (c.status === 'Resolved') resolved++;
+        if (c.status !== 'Resolved' && c.priority === 'Urgent') urgentActive++;
+      });
+      return { active: open + inProgress, open, inProgress, resolved, urgentActive };
+    }
+
+    function getStudentActiveComplaintCount(roll) {
+      return state.complaints.filter(c => c.roll === roll && c.status !== 'Resolved').length;
+    }
+
+    function updateChrome() {
+      const counts = getComplaintCounts();
+      const badge = document.getElementById('header-active-badge');
+      if (counts.active > 0) {
+        badge.textContent = `${counts.active} Active`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      const fab = document.getElementById('fab-add-complaint');
+      fab.style.display = state.activeTab === 'complaints' ? 'flex' : 'none';
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = 'nav-btn flex items-center justify-center gap-2 py-2.5 rounded-2xl text-xs font-bold transition ' + (
+          active
+            ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25'
+            : 'text-slate-500 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-900'
+        );
+      });
+    }
+
+    function render() {
+      updateChrome();
+      const main = document.getElementById('main-content');
+      if (state.activeTab === 'complaints') {
+        main.innerHTML = renderComplaintsTab();
+      } else {
+        main.innerHTML = renderStudentsTab();
+      }
+      bindEvents();
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 1: COMPLAINTS & CONCERNS
+    // -------------------------------------------------------------------------
+    function priorityStyle(p) {
+      if (p === 'Urgent') return { dot: 'bg-rose-500', pill: 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/25' };
+      if (p === 'Normal') return { dot: 'bg-amber-500', pill: 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/25' };
+      return { dot: 'bg-slate-400', pill: 'bg-slate-500/15 text-slate-600 dark:text-zinc-400 border-slate-500/20' };
+    }
+
+    function statusStyle(s) {
+      if (s === 'Resolved') return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400';
+      if (s === 'In Progress') return 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400';
+      return 'bg-amber-500/15 text-amber-700 dark:text-amber-400';
+    }
+
+    function renderComplaintsTab() {
+      const counts = getComplaintCounts();
+      const q = state.complaintSearch.toLowerCase();
+
+      const filtered = state.complaints.filter(c => {
+        if (state.complaintFilter === 'Active' && c.status === 'Resolved') return false;
+        if (state.complaintFilter === 'Urgent' && (c.priority !== 'Urgent' || c.status === 'Resolved')) return false;
+        if (state.complaintFilter === 'Open' && c.status !== 'Open') return false;
+        if (state.complaintFilter === 'In Progress' && c.status !== 'In Progress') return false;
+        if (state.complaintFilter === 'Resolved' && c.status !== 'Resolved') return false;
+        if (q) {
+          const hay = `${c.title} ${c.description} ${c.category} ${c.roll || ''} ${c.raisedByName || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const filters = ['Active', 'Urgent', 'Open', 'In Progress', 'Resolved', 'All'];
+
+      return `
+        <!-- Live Active Complaints Banner -->
+        <div class="rounded-3xl p-5 ${counts.active > 0 ? 'bg-gradient-to-br from-zinc-900 via-zinc-900 to-indigo-950 dark:from-zinc-900 dark:to-indigo-950/90 text-white' : 'bg-gradient-to-br from-emerald-600 to-teal-700 text-white'} shadow-xl relative overflow-hidden border border-white/10">
+          <div class="flex items-start justify-between">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-white/70">Needs Attention ASAP</p>
+              <div class="flex items-baseline gap-2.5 mt-1">
+                <span class="text-4xl font-extrabold tracking-tight">${counts.active}</span>
+                <span class="text-sm font-semibold text-white/85">${counts.active === 1 ? 'Active Complaint' : 'Active Complaints'}</span>
+              </div>
+            </div>
+            ${counts.urgentActive > 0 ? `
+              <span class="px-2.5 py-1 rounded-full bg-rose-500 text-white text-[11px] font-extrabold shadow-md animate-pulse">
+                ${counts.urgentActive} Urgent
+              </span>
+            ` : `
+              <span class="px-2.5 py-1 rounded-full bg-white/15 text-white text-[11px] font-bold">
+                ${counts.active === 0 ? 'All Clear ✓' : 'On Track'}
+              </span>
+            `}
+          </div>
+
+          <!-- Breakdown Pills -->
+          <div class="grid grid-cols-4 gap-2 mt-4">
+            <div class="rounded-2xl bg-white/10 p-2 text-center">
+              <div class="text-base font-extrabold">${counts.open}</div>
+              <div class="text-[10px] text-white/75 font-medium">Open</div>
+            </div>
+            <div class="rounded-2xl bg-white/10 p-2 text-center">
+              <div class="text-base font-extrabold">${counts.inProgress}</div>
+              <div class="text-[10px] text-white/75 font-medium">In Prog.</div>
+            </div>
+            <div class="rounded-2xl bg-white/10 p-2 text-center">
+              <div class="text-base font-extrabold text-emerald-300">${counts.resolved}</div>
+              <div class="text-[10px] text-white/75 font-medium">Resolved</div>
+            </div>
+            <div class="rounded-2xl bg-white/10 p-2 text-center">
+              <div class="text-base font-extrabold text-rose-300">${counts.urgentActive}</div>
+              <div class="text-[10px] text-white/75 font-medium">Urgent</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fast Search -->
+        <div class="relative">
+          <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+          <input id="complaint-search" type="text" value="${esc(state.complaintSearch)}" placeholder="Search complaints, roll no, or category..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-medium focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <!-- Quick Filter Chips -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          ${filters.map(f => `
+            <button data-cfilter="${f}" class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition ${
+              state.complaintFilter === f
+                ? 'bg-indigo-600 text-white shadow-sm'
+                : 'bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-400'
+            }">${f}</button>
+          `).join('')}
+        </div>
+
+        <!-- Complaint Cards -->
+        <div class="space-y-3">
+          ${filtered.map(c => {
+            const pStyle = priorityStyle(c.priority);
+            const studentObj = c.roll ? state.students[c.roll] : null;
+            const studentDisplay = c.roll
+              ? `${c.roll}${studentObj?.name ? ' · ' + studentObj.name : ''}`
+              : 'Whole Class / General';
+
+            return `
+              <div class="p-4 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 shadow-sm space-y-3">
+                <!-- Top Row: Priority + Category + Status -->
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${pStyle.pill}">
+                      <span class="w-1.5 h-1.5 rounded-full ${pStyle.dot}"></span>
+                      ${esc(c.priority)}
+                    </span>
+                    <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[10px] font-semibold">
+                      ${esc(c.category)}
+                    </span>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${statusStyle(c.status)}">
+                    ${esc(c.status)}
+                  </span>
+                </div>
+
+                <!-- Title & Description -->
+                <div>
+                  <h3 class="text-sm font-bold leading-snug ${c.status === 'Resolved' ? 'line-through opacity-70' : ''}">${esc(c.title)}</h3>
+                  ${c.description ? `<p class="text-xs text-slate-600 dark:text-zinc-400 mt-1 leading-relaxed">${esc(c.description)}</p>` : ''}
+                </div>
+
+                <!-- Raised By + Timestamp -->
+                <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-zinc-400">
+                  ${c.roll ? `
+                    <button data-open-student="${c.roll}" class="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1">
+                      <span>👤 ${esc(studentDisplay)}</span>
+                    </button>
+                  ` : `
+                    <span class="font-medium">👥 Whole Class</span>
+                  `}
+                  <span>${timeAgo(c.createdAt)}</span>
+                </div>
+
+                <!-- Resolution Note if resolved -->
+                ${c.resolutionNote ? `
+                  <div class="p-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-700 dark:text-emerald-300">
+                    <span class="font-bold">Resolved:</span> ${esc(c.resolutionNote)}
+                  </div>
+                ` : ''}
+
+                <!-- Inline Quick Actions -->
+                <div class="flex items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-zinc-800/80">
+                  ${c.status === 'Open' ? `
+                    <button data-start-complaint="${c.id}" class="flex-1 py-2 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-[11px] font-bold transition">
+                      Start
+                    </button>
+                  ` : ''}
+                  ${c.status !== 'Resolved' ? `
+                    <button data-resolve-complaint="${c.id}" class="flex-1 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-[11px] font-bold transition">
+                      ✓ Resolve
+                    </button>
+                  ` : `
+                    <button data-reopen-complaint="${c.id}" class="flex-1 py-2 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-400 text-[11px] font-bold transition">
+                      Reopen
+                    </button>
+                  `}
+                  <button data-copy-complaint="${c.id}" title="Copy for Faculty / WhatsApp" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 text-[11px] font-bold">
+                    Copy WA
+                  </button>
+                  <button data-edit-complaint="${c.id}" title="Edit" class="p-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 text-xs">
+                    ✎
+                  </button>
+                  <button data-delete-complaint="${c.id}" title="Delete" class="p-2 rounded-xl bg-rose-500/10 text-rose-500 text-xs font-bold">
+                    ✕
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('') || `
+            <div class="p-10 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-center space-y-2">
+              <div class="text-3xl">✨</div>
+              <p class="text-sm font-bold">${state.complaintFilter === 'Active' ? 'Zero Active Complaints!' : 'No matching complaints'}</p>
+              <p class="text-xs text-slate-500 dark:text-zinc-400">Tap "+ Log Issue" below whenever someone raises a concern.</p>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB 2: STUDENTS DIRECTORY (65 ACTIVE STUDENTS)
+    // -------------------------------------------------------------------------
+    function renderStudentsTab() {
+      const q = state.studentSearch.trim().toLowerCase();
+      const filtered = ACTIVE_ROLLS.filter(roll => {
+        if (!q) return true;
+        const s = state.students[roll] || {};
+        const hay = `${roll} ${roll.slice(-2)} ${s.name} ${s.phone} ${s.residence} ${s.locationDetail} ${s.notes}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      const namedCount = ACTIVE_ROLLS.filter(r => state.students[r]?.name).length;
+
+      return `
+        <!-- Header & Bulk Import -->
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold tracking-tight">Students Directory</h2>
+            <p class="text-xs text-slate-500 dark:text-zinc-400">${TOTAL_ACTIVE} Active • ${namedCount} Named</p>
+          </div>
+          <button id="btn-bulk-import" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md shadow-indigo-600/20">
+            Bulk Import
+          </button>
+        </div>
+
+        <!-- Fast Search -->
+        <div class="relative">
+          <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+          <input id="student-search" type="text" value="${esc(state.studentSearch)}" placeholder="Type last 2 digits (e.g. 15), name, or phone..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-xs font-medium focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <!-- Student Rows -->
+        <div class="space-y-2">
+          ${filtered.map(roll => {
+            const s = state.students[roll] || {};
+            const activeIssues = getStudentActiveComplaintCount(roll);
+            const tel = cleanTel(s.phone);
+            const wa = waUrl(s.sameAsPhone ? s.phone : (s.whatsapp || s.phone));
+
+            return `
+              <div class="p-3 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/90 dark:border-zinc-800 flex items-center justify-between gap-2 hover:border-indigo-500/50 transition">
+                <div data-open-student="${roll}" class="flex-1 min-w-0 cursor-pointer flex items-center gap-3">
+                  <div class="relative shrink-0">
+                    <span class="inline-flex items-center justify-center px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-extrabold tracking-tight">
+                      ${roll}
+                    </span>
+                    ${activeIssues > 0 ? `
+                      <span title="${activeIssues} active complaint(s)" class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center shadow">
+                        ${activeIssues}
+                      </span>
+                    ` : ''}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-sm font-bold truncate ${s.name ? '' : 'text-slate-400 dark:text-zinc-500 font-medium'}">
+                      ${s.name ? esc(s.name) : `Student ${roll}`}
+                    </div>
+                    <div class="text-[11px] text-slate-500 dark:text-zinc-400 truncate flex items-center gap-1.5">
+                      <span>${s.phone ? esc(s.phone) : 'Tap to add details'}</span>
+                      ${s.residence === 'Hosteller' ? '<span class="px-1.5 py-0.2 rounded bg-indigo-500/10 text-indigo-500 text-[9px] font-bold">Hostel</span>' : ''}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Quick Call & WhatsApp Icons -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${tel ? `
+                    <a href="tel:${tel}" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 flex items-center justify-center text-sm" title="Call">📞</a>
+                  ` : ''}
+                  ${wa ? `
+                    <a href="${wa}" target="_blank" rel="noopener" class="w-9 h-9 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs font-extrabold" title="WhatsApp">WA</a>
+                  ` : ''}
+                  ${!tel && !wa ? `
+                    <button data-open-student="${roll}" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-[11px] font-semibold text-slate-500">Edit</button>
+                  ` : ''}
+                </div>
+              </div>
+            `;
+          }).join('') || `
+            <div class="p-8 rounded-3xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-center text-xs text-slate-500">
+              No students match "${esc(state.studentSearch)}"
+            </div>
+          `}
+        </div>
+
+        <!-- Collapsible Permanent Absentees Footer -->
+        <div class="pt-2">
+          <button id="btn-toggle-absentees" class="w-full p-3.5 rounded-2xl bg-slate-200/70 dark:bg-zinc-900 border border-slate-300/60 dark:border-zinc-800 flex items-center justify-between text-xs font-bold text-slate-600 dark:text-zinc-400">
+            <span>Excluded: 4 Permanent Absentees</span>
+            <span>${state.showAbsentees ? '▲' : '▼'}</span>
+          </button>
+          ${state.showAbsentees ? `
+            <div class="grid grid-cols-2 gap-2 mt-2">
+              ${PERMANENT_ABSENTEES.map(r => `
+                <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-zinc-900/60 border border-dashed border-slate-300 dark:border-zinc-800 text-xs font-bold text-slate-400 flex items-center justify-between">
+                  <span>${r}</span>
+                  <span class="text-[9px] uppercase">Perm. Absent</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. BOTTOM SHEET MODALS
+    // =========================================================================
+
+    // A. Add / Edit Complaint Modal
+    function openComplaintModal(existing = null, prefillRoll = '') {
+      const isEdit = !!existing;
+      let selectedCategory = existing?.category || 'Faculty/Class';
+      let selectedPriority = existing?.priority || 'Normal';
+      let selectedRoll = existing ? (existing.roll || '') : prefillRoll;
+
+      const rollOptions = ACTIVE_ROLLS.map(r => {
+        const nm = state.students[r]?.name;
+        return `<option value="${r}" ${selectedRoll === r ? 'selected' : ''}>${r}${nm ? ' — ' + esc(nm) : ''}</option>`;
+      }).join('');
+
+      openModal(`
+        <div class="p-5 space-y-4 overflow-y-auto">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold">${isEdit ? 'Edit Complaint' : 'Log New Complaint'}</h3>
+            <button id="m-close" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-bold">✕</button>
+          </div>
+
+          <div class="space-y-3.5">
+            <!-- Quick Student Picker -->
+            <div>
+              <label class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Raised By</label>
+              <select id="cm-roll" class="w-full mt-1.5 px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="" ${!selectedRoll ? 'selected' : ''}>👥 Whole Class / General</option>
+                ${rollOptions}
+              </select>
+            </div>
+
+            <!-- Title -->
+            <div>
+              <label class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Complaint Title *</label>
+              <input id="cm-title" type="text" value="${esc(existing?.title || '')}" placeholder="e.g., Lab PC #14 not booting / OD approval" class="w-full mt-1.5 px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+
+            <!-- Description -->
+            <div>
+              <label class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Details (Optional)</label>
+              <textarea id="cm-desc" rows="2" placeholder="Add quick context..." class="w-full mt-1.5 px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">${esc(existing?.description || '')}</textarea>
+            </div>
+
+            <!-- Priority Chips -->
+            <div>
+              <label class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Priority</label>
+              <div class="grid grid-cols-3 gap-2 mt-1.5" id="cm-pri-group">
+                ${PRIORITIES.map(p => `
+                  <button type="button" data-pick-pri="${p}" class="py-2 rounded-xl text-xs font-bold border transition ${
+                    selectedPriority === p
+                      ? (p === 'Urgent' ? 'bg-rose-600 text-white border-rose-600' : p === 'Normal' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-zinc-700 text-white border-zinc-700')
+                      : 'bg-slate-100 dark:bg-zinc-800 border-transparent text-slate-600 dark:text-zinc-300'
+                  }">${p}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Category Chips -->
+            <div>
+              <label class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Category</label>
+              <div class="flex flex-wrap gap-1.5 mt-1.5" id="cm-cat-group">
+                ${CATEGORIES.map(cat => `
+                  <button type="button" data-pick-cat="${cat}" class="px-3 py-1.5 rounded-xl text-[11px] font-bold transition ${
+                    selectedCategory === cat
+                      ? 'bg-indigo-600 text-white'
+                      : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300'
+                  }">${cat}</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <button id="cm-save" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-lg shadow-indigo-600/25">
+            ${isEdit ? 'Save Changes' : 'Log Complaint'}
+          </button>
+        </div>
+      `);
+
+      document.getElementById('m-close').onclick = closeModal;
+
+      document.querySelectorAll('[data-pick-pri]').forEach(btn => {
+        btn.onclick = () => {
+          selectedPriority = btn.dataset.pickPri;
+          document.querySelectorAll('[data-pick-pri]').forEach(b => {
+            const p = b.dataset.pickPri;
+            b.className = 'py-2 rounded-xl text-xs font-bold border transition ' + (
+              selectedPriority === p
+                ? (p === 'Urgent' ? 'bg-rose-600 text-white border-rose-600' : p === 'Normal' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-zinc-700 text-white border-zinc-700')
+                : 'bg-slate-100 dark:bg-zinc-800 border-transparent text-slate-600 dark:text-zinc-300'
+            );
+          });
+        };
+      });
+
+      document.querySelectorAll('[data-pick-cat]').forEach(btn => {
+        btn.onclick = () => {
+          selectedCategory = btn.dataset.pickCat;
+          document.querySelectorAll('[data-pick-cat]').forEach(b => {
+            b.className = 'px-3 py-1.5 rounded-xl text-[11px] font-bold transition ' + (
+              selectedCategory === b.dataset.pickCat
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300'
+            );
+          });
+        };
+      });
+
+      document.getElementById('cm-save').onclick = () => {
+        const title = document.getElementById('cm-title').value.trim();
+        if (!title) { showToast('Please enter a complaint title'); return; }
+        const roll = document.getElementById('cm-roll').value;
+        const desc = document.getElementById('cm-desc').value.trim();
+        const raisedByName = roll ? (state.students[roll]?.name || `Student ${roll}`) : 'Whole Class';
+
+        if (isEdit) {
+          const updated = {
+            ...existing,
+            title,
+            description: desc,
+            category: selectedCategory,
+            priority: selectedPriority,
+            roll,
+            raisedByName
+          };
+          state.complaints = state.complaints.map(c => c.id === existing.id ? updated : c);
+          saveComplaintCloud(updated);
+          showToast('Complaint updated!');
+        } else {
+          const item = {
+            id: genId(),
+            title,
+            description: desc,
+            category: selectedCategory,
+            priority: selectedPriority,
+            status: 'Open',
+            roll,
+            raisedByName,
+            createdAt: Date.now(),
+            resolvedAt: null,
+            resolutionNote: ''
+          };
+          state.complaints.unshift(item);
+          saveComplaintCloud(item);
+          state.activeTab = 'complaints';
+          showToast('Complaint logged!');
+        }
+        closeModal();
+        render();
+      };
+    }
+
+    // B. Resolve Complaint Modal (Optional Resolution Note)
+    function openResolveModal(complaint) {
+      openModal(`
+        <div class="p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold">Resolve Complaint</h3>
+            <button id="m-close" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-bold">✕</button>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-zinc-400">Marking <strong class="text-slate-900 dark:text-white">${esc(complaint.title)}</strong> as resolved.</p>
+          <textarea id="res-note" rows="3" placeholder="Optional resolution note (e.g., Spoke to HOD, fixed by lab assistant)..." class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">${esc(complaint.resolutionNote || '')}</textarea>
+          <button id="res-confirm" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-lg shadow-emerald-600/25">
+            ✓ Mark as Resolved
+          </button>
+        </div>
+      `);
+      document.getElementById('m-close').onclick = closeModal;
+      document.getElementById('res-confirm').onclick = () => {
+        const note = document.getElementById('res-note').value.trim();
+        const updated = { ...complaint, status: 'Resolved', resolvedAt: Date.now(), resolutionNote: note };
+        state.complaints = state.complaints.map(c => c.id === complaint.id ? updated : c);
+        saveComplaintCloud(updated);
+        closeModal();
+        render();
+        showToast('Marked as Resolved! 🎉');
+      };
+    }
+
+    // C. Student Detail Profile Bottom Sheet
+    function openStudentModal(roll) {
+      const s = state.students[roll] || createEmptyStudent(roll);
+      const history = state.complaints.filter(c => c.roll === roll);
+      const tel = cleanTel(s.phone);
+      const wa = waUrl(s.sameAsPhone ? s.phone : (s.whatsapp || s.phone));
+      let residence = s.residence || 'Day Scholar';
+
+      openModal(`
+        <div class="p-5 space-y-4 overflow-y-auto">
+          <!-- Header -->
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-xs font-extrabold">${roll}</span>
+              <h3 class="text-base font-extrabold truncate max-w-[180px]">${s.name ? esc(s.name) : 'Student Profile'}</h3>
+            </div>
+            <button id="m-close" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-bold">✕</button>
+          </div>
+
+          <!-- Direct Quick Action Bar -->
+          <div class="grid grid-cols-4 gap-2">
+            <a ${tel ? `href="tel:${tel}"` : 'href="#" onclick="return false"'} class="py-2.5 rounded-2xl text-center text-[11px] font-bold ${tel ? 'bg-slate-100 dark:bg-zinc-800 text-slate-800 dark:text-zinc-100' : 'bg-slate-100/50 dark:bg-zinc-800/40 text-slate-400 opacity-50'}">
+              📞 Call
+            </a>
+            <a ${wa ? `href="${wa}" target="_blank" rel="noopener"` : 'href="#" onclick="return false"'} class="py-2.5 rounded-2xl text-center text-[11px] font-bold ${wa ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100/50 dark:bg-zinc-800/40 text-slate-400 opacity-50'}">
+              💬 WA
+            </a>
+            <a ${s.email ? `href="mailto:${esc(s.email)}"` : 'href="#" onclick="return false"'} class="py-2.5 rounded-2xl text-center text-[11px] font-bold ${s.email ? 'bg-slate-100 dark:bg-zinc-800 text-slate-800 dark:text-zinc-100' : 'bg-slate-100/50 dark:bg-zinc-800/40 text-slate-400 opacity-50'}">
+              ✉️ Mail
+            </a>
+            <button id="st-log-complaint" class="py-2.5 rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[11px] font-bold">
+              + Issue
+            </button>
+          </div>
+
+          <!-- Editable Fields -->
+          <div class="space-y-3">
+            <div>
+              <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Full Name</label>
+              <input id="st-name" type="text" value="${esc(s.name)}" placeholder="Enter full name" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-sm font-medium" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Phone Number</label>
+                <input id="st-phone" type="tel" value="${esc(s.phone)}" placeholder="9876543210" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs" />
+              </div>
+              <div>
+                <div class="flex items-center justify-between">
+                  <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500">WhatsApp</label>
+                  <label class="flex items-center gap-1 text-[10px] text-indigo-500 font-semibold cursor-pointer">
+                    <input id="st-same-wa" type="checkbox" ${s.sameAsPhone ? 'checked' : ''} class="accent-indigo-600" /> Same
+                  </label>
+                </div>
+                <input id="st-wa" type="tel" value="${esc(s.sameAsPhone ? s.phone : s.whatsapp)}" ${s.sameAsPhone ? 'disabled' : ''} placeholder="WhatsApp no." class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs disabled:opacity-50" />
+              </div>
+            </div>
+
+            <div>
+              <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Email Address</label>
+              <input id="st-email" type="email" value="${esc(s.email)}" placeholder="student@college.edu" class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Parent / Guardian</label>
+                <input id="st-pname" type="text" value="${esc(s.parentName)}" placeholder="Parent name" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs" />
+              </div>
+              <div>
+                <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Parent Phone</label>
+                <input id="st-pphone" type="tel" value="${esc(s.parentPhone)}" placeholder="Parent phone" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs" />
+              </div>
+            </div>
+
+            <!-- Day Scholar / Hosteller Toggle -->
+            <div>
+              <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Residence</label>
+              <div class="grid grid-cols-2 gap-2 mt-1">
+                <button type="button" data-res="Day Scholar" class="py-2 rounded-xl text-xs font-bold ${residence === 'Day Scholar' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-500'}">Day Scholar</button>
+                <button type="button" data-res="Hosteller" class="py-2 rounded-xl text-xs font-bold ${residence === 'Hosteller' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-500'}">Hosteller</button>
+              </div>
+              <input id="st-loc" type="text" value="${esc(s.locationDetail)}" placeholder="${residence === 'Hosteller' ? 'Hostel Block & Room No.' : 'Area / Bus Route'}" class="w-full mt-2 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs" />
+            </div>
+
+            <div>
+              <label class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Custom Notes (Batch, Lab Group, Remarks)</label>
+              <textarea id="st-notes" rows="2" placeholder="e.g., Batch B2, Sports Quota..." class="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs">${esc(s.notes)}</textarea>
+            </div>
+          </div>
+
+          <button id="st-save" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-lg shadow-indigo-600/25">
+            Save Student Profile
+          </button>
+
+          <!-- Student's Complaint History -->
+          <div class="pt-3 border-t border-slate-200 dark:border-zinc-800 space-y-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Complaint History (${history.length})</h4>
+            ${history.length ? history.map(c => `
+              <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-zinc-800/70 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold truncate">${esc(c.title)}</p>
+                  <p class="text-[10px] text-slate-500">${esc(c.category)} • ${timeAgo(c.createdAt)}</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${statusStyle(c.status)}">${esc(c.status)}</span>
+              </div>
+            `).join('') : `
+              <p class="text-xs text-slate-400">No complaints linked to ${roll} yet.</p>
+            `}
+          </div>
+        </div>
+      `);
+
+      document.getElementById('m-close').onclick = closeModal;
+
+      document.getElementById('st-log-complaint').onclick = () => {
+        closeModal();
+        openComplaintModal(null, roll);
+      };
+
+      const sameChk = document.getElementById('st-same-wa');
+      const phoneInp = document.getElementById('st-phone');
+      const waInp = document.getElementById('st-wa');
+      sameChk.onchange = () => {
+        waInp.disabled = sameChk.checked;
+        if (sameChk.checked) waInp.value = phoneInp.value;
+      };
+      phoneInp.oninput = () => {
+        if (sameChk.checked) waInp.value = phoneInp.value;
+      };
+
+      document.querySelectorAll('[data-res]').forEach(btn => {
+        btn.onclick = () => {
+          residence = btn.dataset.res;
+          document.querySelectorAll('[data-res]').forEach(b => {
+            b.className = 'py-2 rounded-xl text-xs font-bold ' + (
+              b.dataset.res === residence ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-500'
+            );
+          });
+          document.getElementById('st-loc').placeholder = residence === 'Hosteller' ? 'Hostel Block & Room No.' : 'Area / Bus Route';
+        };
+      });
+
+      document.getElementById('st-save').onclick = () => {
+        state.students[roll] = {
+          name: document.getElementById('st-name').value.trim(),
+          phone: phoneInp.value.trim(),
+          sameAsPhone: sameChk.checked,
+          whatsapp: sameChk.checked ? phoneInp.value.trim() : waInp.value.trim(),
+          email: document.getElementById('st-email').value.trim(),
+          parentName: document.getElementById('st-pname').value.trim(),
+          parentPhone: document.getElementById('st-pphone').value.trim(),
+          residence,
+          locationDetail: document.getElementById('st-loc').value.trim(),
+          notes: document.getElementById('st-notes').value.trim()
+        };
+        saveStudentsCloud();
+        closeModal();
+        render();
+        showToast(`Saved ${roll}!`);
+      };
+    }
+
+    // D. Bulk Import Students Modal
+    function openBulkImportModal() {
+      openModal(`
+        <div class="p-5 space-y-4 overflow-y-auto">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold">Bulk Import Students</h3>
+            <button id="m-close" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-bold">✕</button>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
+            Paste one student per line in either format:<br/>
+            • <code class="bg-slate-100 dark:bg-zinc-800 px-1 rounded">24101, Aarav Kumar, 9876543210</code><br/>
+            • Or just <strong>Names line-by-line</strong> in roll order (24101 → 24169, auto-skipping 04, 18, 64, 68).
+          </p>
+          <textarea id="bi-input" rows="7" placeholder="24101, Aarav Kumar, 9876543210&#10;24102, Diya Patel, 9876500001&#10;24103, Karthik R" class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-zinc-800 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          <button id="bi-run" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold">
+            Import Students
+          </button>
+        </div>
+      `);
+      document.getElementById('m-close').onclick = closeModal;
+      document.getElementById('bi-run').onclick = () => {
+        const lines = document.getElementById('bi-input').value.split('\n').map(l => l.trim()).filter(Boolean);
+        if (!lines.length) { showToast('Paste student data first'); return; }
+
+        let count = 0;
+        const hasRollNumbers = lines.some(l => /^(?:24)?1\d{2}[\s,\-:]/.test(l));
+
+        if (hasRollNumbers) {
+          lines.forEach(line => {
+            const m = line.match(/^(?:24)?(1\d{2})[\s,\-:]+(.+)$/);
+            if (m) {
+              const roll = '24' + m[1];
+              if (ACTIVE_ROLLS.includes(roll)) {
+                const parts = m[2].split(',').map(p => p.trim());
+                const cur = state.students[roll] || createEmptyStudent(roll);
+                cur.name = parts[0] || cur.name;
+                if (parts[1]) {
+                  cur.phone = parts[1];
+                  if (cur.sameAsPhone) cur.whatsapp = parts[1];
+                }
+                state.students[roll] = cur;
+                count++;
+              }
+            }
+          });
+        } else {
+          lines.forEach((line, idx) => {
+            if (idx < ACTIVE_ROLLS.length) {
+              const roll = ACTIVE_ROLLS[idx];
+              const parts = line.split(',').map(p => p.trim());
+              const cur = state.students[roll] || createEmptyStudent(roll);
+              cur.name = parts[0] || cur.name;
+              if (parts[1]) {
+                cur.phone = parts[1];
+                if (cur.sameAsPhone) cur.whatsapp = parts[1];
+              }
+              state.students[roll] = cur;
+              count++;
+            }
+          });
+        }
+
+        if (count > 0) {
+          saveStudentsCloud();
+          render();
+          showToast(`Imported ${count} students!`);
+        } else {
+          showToast('No matching active rolls found');
+        }
+        closeModal();
+      };
+    }
+
+    // E. Backup & Export Modal
+    function openBackupModal() {
+      openModal(`
+        <div class="p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold">Backup & Export</h3>
+            <button id="m-close" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-bold">✕</button>
+          </div>
+          <div class="space-y-2.5">
+            <button id="bk-json" class="w-full p-3.5 rounded-2xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-left flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold">Export Full Backup (JSON)</div>
+                <div class="text-[10px] text-slate-500">All 65 students + complaints</div>
+              </div>
+              <span class="text-sm font-bold">↓</span>
+            </button>
+            <button id="bk-cmp-csv" class="w-full p-3.5 rounded-2xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-left flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold">Export Complaints (CSV)</div>
+                <div class="text-[10px] text-slate-500">Open in Excel / Google Sheets</div>
+              </div>
+              <span class="text-sm font-bold">↓</span>
+            </button>
+            <button id="bk-stu-csv" class="w-full p-3.5 rounded-2xl bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-left flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold">Export Students Directory (CSV)</div>
+                <div class="text-[10px] text-slate-500">Names, phones, parent contacts</div>
+              </div>
+              <span class="text-sm font-bold">↓</span>
+            </button>
+            <label class="w-full p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-between cursor-pointer">
+              <div>
+                <div class="text-xs font-bold">Restore from JSON Backup</div>
+                <div class="text-[10px] opacity-80">Select a previously exported .json file</div>
+              </div>
+              <span class="text-sm font-bold">↑</span>
+              <input id="bk-restore" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      `);
+      document.getElementById('m-close').onclick = closeModal;
+      document.getElementById('bk-json').onclick = () => { exportJSON(); closeModal(); };
+      document.getElementById('bk-cmp-csv').onclick = () => { exportComplaintsCSV(); closeModal(); };
+      document.getElementById('bk-stu-csv').onclick = () => { exportStudentsCSV(); closeModal(); };
+      document.getElementById('bk-restore').onchange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (data.students) {
+              ACTIVE_ROLLS.forEach(r => {
+                if (data.students[r]) state.students[r] = { ...createEmptyStudent(r), ...data.students[r] };
+              });
+              saveStudentsCloud();
+            }
+            if (Array.isArray(data.complaints)) {
+              state.complaints = data.complaints;
+              data.complaints.forEach(c => saveComplaintCloud(c));
+            }
+            render();
+            showToast('Backup restored!');
+            closeModal();
+          } catch {
+            showToast('Invalid JSON backup file');
+          }
+        };
+        reader.readAsText(file);
+      };
+    }
+
+    // =========================================================================
+    // 8. EVENT BINDINGS
+    // =========================================================================
+    function bindEvents() {
+      // Complaints Tab Events
+      const cSearch = document.getElementById('complaint-search');
+      if (cSearch) cSearch.oninput = (e) => { state.complaintSearch = e.target.value; render(); };
+
+      document.querySelectorAll('[data-cfilter]').forEach(btn => {
+        btn.onclick = () => { state.complaintFilter = btn.dataset.cfilter; render(); };
+      });
+
+      document.querySelectorAll('[data-start-complaint]').forEach(btn => {
+        btn.onclick = () => {
+          const c = state.complaints.find(x => x.id === btn.dataset.startComplaint);
+          if (!c) return;
+          c.status = 'In Progress';
+          saveComplaintCloud(c);
+          render();
+          showToast('Marked In Progress');
+        };
+      });
+
+      document.querySelectorAll('[data-resolve-complaint]').forEach(btn => {
+        btn.onclick = () => {
+          const c = state.complaints.find(x => x.id === btn.dataset.resolveComplaint);
+          if (c) openResolveModal(c);
+        };
+      });
+
+      document.querySelectorAll('[data-reopen-complaint]').forEach(btn => {
+        btn.onclick = () => {
+          const c = state.complaints.find(x => x.id === btn.dataset.reopenComplaint);
+          if (!c) return;
+          c.status = 'Open';
+          saveComplaintCloud(c);
+          render();
+          showToast('Complaint reopened');
+        };
+      });
+
+      document.querySelectorAll('[data-copy-complaint]').forEach(btn => {
+        btn.onclick = () => {
+          const c = state.complaints.find(x => x.id === btn.dataset.copyComplaint);
+          if (!c) return;
+          const stu = c.roll ? `${c.roll}${state.students[c.roll]?.name ? ' (' + state.students[c.roll].name + ')' : ''}` : 'Whole Class';
+          const msg = `⚠️ *Class Concern / Issue*\n*Title:* ${c.title}\n*Category:* ${c.category}\n*Priority:* ${c.priority}\n*Status:* ${c.status}\n*Raised By:* ${stu}\n${c.description ? `*Details:* ${c.description}\n` : ''}— _CR Desk_`;
+          copyText(msg, 'Copied for Faculty / WhatsApp!');
+        };
+      });
+
+      document.querySelectorAll('[data-edit-complaint]').forEach(btn => {
+        btn.onclick = () => {
+          const c = state.complaints.find(x => x.id === btn.dataset.editComplaint);
+          if (c) openComplaintModal(c);
+        };
+      });
+
+      document.querySelectorAll('[data-delete-complaint]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.deleteComplaint;
+          state.complaints = state.complaints.filter(c => c.id !== id);
+          deleteComplaintCloud(id);
+          render();
+          showToast('Complaint deleted');
+        };
+      });
+
+      // Students Tab Events
+      const sSearch = document.getElementById('student-search');
+      if (sSearch) sSearch.oninput = (e) => { state.studentSearch = e.target.value; render(); };
+
+      document.querySelectorAll('[data-open-student]').forEach(el => {
+        el.onclick = () => openStudentModal(el.dataset.openStudent);
+      });
+
+      const btnBulk = document.getElementById('btn-bulk-import');
+      if (btnBulk) btnBulk.onclick = openBulkImportModal;
+
+      const btnAbs = document.getElementById('btn-toggle-absentees');
+      if (btnAbs) btnAbs.onclick = () => { state.showAbsentees = !state.showAbsentees; render(); };
+    }
+
+    // Global Static Listeners
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    document.getElementById('fab-add-complaint').addEventListener('click', () => openComplaintModal());
+    document.getElementById('btn-backup-modal').addEventListener('click', openBackupModal);
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+    });
+
+    // Boot
+    render();
+    initCloud();
+  </script>
+</body>
+</html>
